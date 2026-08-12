@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anarchy Searchers</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #07040d;
+    --panel: rgba(18, 10, 29, .82);
+    --panel2: #160b23;
+    --purple: #9d4edd;
+    --purple2: #c77dff;
+    --pink: #ff4fd8;
+    --text: #f8f1ff;
+    --muted: #a996b8;
+    --border: #39204d;
+    --green: #50e890;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: Inter, Arial, Helvetica, sans-serif;
+
+    background:
+        radial-gradient(circle at 15% 10%, #3b105c 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #29083e 0, transparent 30%),
+        var(--bg);
+
+    overflow-x: hidden;
+}
+
+/* =========================================
+   LOADING
+   ========================================= */
+
+#loadingScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    background: #050208;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    transition: opacity .7s ease;
+}
+
+#loadingScreen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.logo {
+    font-size: clamp(40px, 8vw, 85px);
+    font-weight: 1000;
+    letter-spacing: 7px;
+
+    color: white;
+    text-align: center;
+
+    text-shadow:
+        0 0 12px var(--purple),
+        0 0 35px var(--purple),
+        0 0 80px var(--pink);
+}
+
+.subtitle {
+    margin-top: 12px;
+
+    color: var(--purple2);
+
+    letter-spacing: 5px;
+    font-size: 13px;
+}
+
+.loader {
+    width: min(280px, 70vw);
+    height: 5px;
+
+    margin-top: 35px;
+
+    border-radius: 20px;
+    overflow: hidden;
+
+    background: #21112d;
+}
+
+.loaderBar {
+    width: 0;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--purple),
+        var(--pink)
+    );
+
+    animation: loading 1.8s ease forwards;
+}
+
+@keyframes loading {
+    to {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 14px 22px;
+
+    background: rgba(7, 4, 13, .78);
+
+    border-bottom:
+        1px solid rgba(157, 78, 221, .22);
+
+    backdrop-filter: blur(20px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.brandIcon {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--purple),
+            var(--pink)
+        );
+
+    box-shadow:
+        0 0 25px #9d4edd55;
+}
+
+.brandText h1 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.brandText p {
+    margin: 3px 0 0;
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.headerButtons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topButton,
+.addButton {
+    border: 1px solid var(--border);
+    color: white;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.topButton {
+    padding: 9px 13px;
+
+    border-radius: 10px;
+
+    background: #21112e;
+}
+
+.topButton:hover {
+    border-color: var(--purple);
+    background: #321746;
+}
+
+.addButton {
+    width: 42px;
+    height: 42px;
+
+    border: 0;
+    border-radius: 12px;
+
+    font-size: 25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--purple),
+            var(--pink)
+        );
+
+    box-shadow:
+        0 0 25px #9d4edd55;
+}
+
+.addButton:hover {
+    transform: scale(1.06);
+}
+
+/* =========================================
+   ONLINE STATUS
+   ========================================= */
+
+.onlineStatus {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px 10px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.04);
+
+    border: 1px solid var(--border);
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.statusDot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #777;
+}
+
+.statusDot.online {
+    background: var(--green);
+
+    box-shadow:
+        0 0 10px var(--green);
+}
+
+/* =========================================
+   MAIN
+   ========================================= */
+
+main {
+    width: min(1050px, calc(100% - 28px));
+
+    margin:
+        28px auto
+        60px;
+}
+
+.notice {
+    padding: 14px 16px;
+
+    margin-bottom: 18px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 14px;
+
+    background:
+        rgba(18, 9, 29, .65);
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+.notice strong {
+    color: var(--purple2);
+}
+
+/* =========================================
+   CONTROLS
+   ========================================= */
+
+.controls {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 13px;
+
+    gap: 10px;
+}
+
+.counter {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+select {
+    padding: 8px 10px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 9px;
+
+    background: #12091d;
+    color: white;
+}
+
+/* =========================================
+   ENTRIES
+   ========================================= */
+
+#entries {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.entry {
+    min-height: 78px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 9px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(157,78,221,.08),
+            transparent
+        ),
+        rgba(18, 9, 29, .9);
+
+    transition:
+        transform .18s,
+        border-color .18s,
+        box-shadow .18s;
+
+    user-select: none;
+}
+
+.entry:hover {
+    transform: translateY(-1px);
+
+    border-color: #74409a;
+
+    box-shadow:
+        0 8px 30px #00000035;
+}
+
+.entry.dragging {
+    opacity: .35;
+}
+
+.dragHandle {
+    padding: 4px;
+
+    color: #73547f;
+
+    cursor: grab;
+
+    font-size: 18px;
+}
+
+.icon {
+    width: 51px;
+    height: 51px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 12px;
+
+    background: #251332;
+
+    font-size: 21px;
+}
+
+.icon img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.entryInfo {
+    flex: 1;
+
+    min-width: 0;
+
+    cursor: pointer;
+}
+
+/* AUTHOR ABOVE THE PD */
+
+.entryAuthor {
+    margin-bottom: 3px;
+
+    color: var(--purple2);
+
+    font-size: 10px;
+    font-weight: 900;
+
+    letter-spacing: .5px;
+
+    text-transform: uppercase;
+}
+
+.entryTitle {
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+
+    font-size: 16px;
+
+    font-weight: 800;
+}
+
+.entryName {
+    margin-top: 4px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.dangerBadge {
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+
+    font-size: 17px;
+    font-weight: 1000;
+}
+
+.deleteButton {
+    width: 35px;
+    height: 35px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: #291021;
+
+    color: #ff7bdc;
+
+    cursor: pointer;
+}
+
+.deleteButton:hover {
+    background: #5c173e;
+}
+
+/* =========================================
+   EDITOR
+   ========================================= */
+
+#editor {
+    display: none;
+
+    margin-bottom: 20px;
+
+    padding: 20px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 17px;
+
+    background:
+        rgba(18, 9, 29, .96);
+
+    box-shadow:
+        0 25px 70px #00000066;
+}
+
+#editor.active {
+    display: block;
+}
+
+.editorHeader {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+.editorHeader h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.closeButton {
+    padding: 8px 11px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: #291631;
+
+    color: white;
+
+    cursor: pointer;
+}
+
+.formGrid {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 14px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    color: var(--purple2);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+input,
+textarea {
+    width: 100%;
+
+    padding: 11px;
+
+    outline: none;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 10px;
+
+    background: #0c0712;
+
+    color: white;
+
+    font-family: inherit;
+}
+
+input:focus,
+textarea:focus {
+    border-color: var(--purple);
+
+    box-shadow:
+        0 0 0 3px #9d4edd22;
+}
+
+textarea {
+    min-height: 95px;
+
+    resize: vertical;
+}
+
+.ratingArea {
+    padding: 14px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 11px;
+
+    background: #0b0610;
+}
+
+.ratingTop {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 9px;
+}
+
+#ratingNumber {
+    font-size: 27px;
+    font-weight: 1000;
+}
+
+input[type="range"] {
+    padding: 0;
+
+    accent-color: var(--purple);
+}
+
+.ratingDescription {
+    margin-top: 6px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.imagePreview {
+    width: 75px;
+    height: 75px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 13px;
+
+    background: #24132f;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.imagePreview img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.saveButton {
+    width: 100%;
+
+    margin-top: 18px;
+
+    padding: 12px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--purple),
+            var(--pink)
+        );
+
+    color: white;
+
+    font-size: 14px;
+    font-weight: 900;
+
+    cursor: pointer;
+}
+
+/* =========================================
+   EMPTY
+   ========================================= */
+
+.empty {
+    padding: 55px 20px;
+
+    text-align: center;
+
+    border:
+        1px dashed var(--border);
+
+    border-radius: 15px;
+
+    color: var(--muted);
+}
+
+.empty div {
+    margin-bottom: 8px;
+
+    font-size: 38px;
+}
+
+/* =========================================
+   MODALS
+   ========================================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10000;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0,0,0,.67);
+
+    backdrop-filter: blur(9px);
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modalBox {
+    width: min(430px, 100%);
+
+    padding: 21px;
+
+    border:
+        1px solid #4d2863;
+
+    border-radius: 18px;
+
+    background: #11091a;
+
+    box-shadow:
+        0 30px 90px #000;
+
+    animation:
+        popup .18s ease;
+}
+
+@keyframes popup {
+    from {
+        opacity: 0;
+
+        transform:
+            scale(.94)
+            translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            scale(1)
+            translateY(0);
+    }
+}
+
+.modalBox h2 {
+    margin: 0 0 7px;
+}
+
+.modalBox p {
+    margin: 0 0 16px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+.modalButtons {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.modalButton {
+    padding: 9px 13px;
+
+    border: 0;
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    color: white;
+
+    background: #2a1635;
+}
+
+.modalButton.primary {
+    background:
+        linear-gradient(
+            90deg,
+            var(--purple),
+            var(--pink)
+        );
+}
+
+.modalButton.danger {
+    background: #7d204e;
+}
+
+/* =========================================
+   CURSORS
+   ========================================= */
+
+.remoteCursor {
+    position: fixed;
+
+    z-index: 9998;
+
+    pointer-events: none;
+
+    transition:
+        left .08s linear,
+        top .08s linear;
+}
+
+.cursorArrow {
+    width: 0;
+    height: 0;
+
+    border-top:
+        12px solid transparent;
+
+    border-bottom:
+        4px solid transparent;
+
+    border-left:
+        18px solid var(--cursor-color);
+
+    transform:
+        rotate(-20deg);
+
+    filter:
+        drop-shadow(
+            0 2px 4px #000
+        );
+}
+
+.cursorName {
+    margin-left: 14px;
+    margin-top: -2px;
+
+    padding: 3px 7px;
+
+    border-radius: 5px;
+
+    background:
+        var(--cursor-color);
+
+    color: white;
+
+    font-size: 10px;
+    font-weight: 900;
+
+    white-space: nowrap;
+
+    box-shadow:
+        0 3px 12px #0007;
+}
+
+/* =========================================
+   TOAST
+   ========================================= */
+
+#toast {
+    position: fixed;
+
+    left: 50%;
+    bottom: 25px;
+
+    z-index: 20000;
+
+    transform:
+        translate(-50%, 20px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    padding: 10px 15px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 10px;
+
+    background: #180d24;
+
+    color: white;
+
+    font-size: 12px;
+
+    transition: .25s;
+}
+
+#toast.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, 0);
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media(max-width:700px) {
+
+    .formGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .headerButtons .topButton {
+        display: none;
+    }
+
+    .onlineStatus span {
+        display: none;
+    }
+
+    .entryTitle {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================
+     LOADING
+     ========================================= -->
+
+<div id="loadingScreen">
+
+    <div class="logo">
+        ANARCHY
+    </div>
+
+    <div
+        class="logo"
+        style="font-size:clamp(24px,5vw,48px)"
+    >
+        SEARCHERS
+    </div>
+
+    <div class="subtitle">
+        SHARED DATABASE
+    </div>
+
+    <div class="loader">
+        <div class="loaderBar"></div>
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     HEADER
+     ========================================= -->
+
+<header>
+
+    <div class="brand">
+
+        <div class="brandIcon">
+            ⚠
+        </div>
+
+        <div class="brandText">
+
+            <h1>
+                Anarchy Searchers
+            </h1>
+
+            <p>
+                Shared moderation database
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="headerButtons">
+
+        <div class="onlineStatus">
+
+            <div
+                id="statusDot"
+                class="statusDot"
+            ></div>
+
+            <span id="statusText">
+                Connecting...
+            </span>
+
+        </div>
+
+
+        <button
+            class="topButton"
+            onclick="openSettings()"
+        >
+            ⚙ Settings
+        </button>
+
+
+        <button
+            class="topButton"
+            onclick="location.reload()"
+        >
+            ↻ Refresh
+        </button>
+
+
+        <button
+            class="topButton"
+            onclick="sortByDanger()"
+        >
+            Sort
+        </button>
+
+
+        <button
+            class="addButton"
+            onclick="createEntry()"
+            title="Add PD"
+        >
+            +
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================
+     MAIN
+     ========================================= -->
+
+<main>
+
+    <div class="notice">
+
+        <strong>
+            SHARED DATABASE
+        </strong>
+
+        <br>
+
+        Changes to PD entries are saved to the shared
+        database, but existing pages do not automatically
+        refresh their PD list. Refresh the page to see
+        changes made by other people.
+
+        <br><br>
+
+        <strong>
+            LIVE PRESENCE
+        </strong>
+
+        <br>
+
+        Cursor positions and online users remain live.
+
+        Keep entries limited to Roblox/public moderation
+        information. Do not store real-life addresses,
+        IP addresses, passwords, or private information.
+
+    </div>
+
+
+    <!-- =========================================
+         EDITOR
+         ========================================= -->
+
+    <section id="editor">
+
+        <div class="editorHeader">
+
+            <h2>
+                Edit PD
+            </h2>
+
+            <button
+                class="closeButton"
+                onclick="closeEditor()"
+            >
+                Close
+            </button>
+
+        </div>
+
+
+        <div class="formGrid">
+
+            <div class="field full">
+
+                <label>
+                    Title
+                </label>
+
+                <input
+                    id="titleInput"
+                    type="text"
+                    placeholder="New PD"
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    Name / Roblox Username
+                </label>
+
+                <input
+                    id="nameInput"
+                    type="text"
+                    placeholder="Username"
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    Age
+                </label>
+
+                <input
+                    id="ageInput"
+                    type="text"
+                    placeholder="Public/relevant information only"
+                >
+
+            </div>
+
+
+            <div class="field full">
+
+                <label>
+                    Description
+                </label>
+
+                <textarea
+                    id="descriptionInput"
+                    placeholder="Describe the moderation concern..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    Icon
+                </label>
+
+                <input
+                    id="imageInput"
+                    type="file"
+                    accept="image/*"
+                    onchange="handleImage(event)"
+                >
+
+                <div
+                    class="imagePreview"
+                    id="imagePreview"
+                >
+                    No image
+                </div>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    Dangerousness
+                </label>
+
+                <div class="ratingArea">
+
+                    <div class="ratingTop">
+
+                        <span>
+                            Rating
+                        </span>
+
+                        <span id="ratingNumber">
+                            0
+                        </span>
+
+                    </div>
+
+                    <input
+                        id="ratingInput"
+                        type="range"
+                        min="0"
+                        max="10"
+                        value="0"
+                        step="1"
+                        oninput="updateRating()"
+                    >
+
+                    <div
+                        class="ratingDescription"
+                        id="ratingDescription"
+                    >
+                        No danger rating
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="saveButton"
+            onclick="saveEntry()"
+        >
+            SAVE PD
+        </button>
+
+    </section>
+
+
+    <!-- =========================================
+         CONTROLS
+         ========================================= -->
+
+    <div class="controls">
+
+        <div
+            class="counter"
+            id="counter"
+        >
+            0 entries
+        </div>
+
+
+        <select
+            onchange="changeSort(this.value)"
+        >
+
+            <option value="manual">
+                Manual order
+            </option>
+
+            <option value="danger-high">
+                Danger: high → low
+            </option>
+
+            <option value="danger-low">
+                Danger: low → high
+            </option>
+
+            <option value="name">
+                Name A → Z
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <section id="entries"></section>
+
+</main>
+
+
+<!-- =========================================
+     SETTINGS
+     ========================================= -->
+
+<div
+    id="settingsModal"
+    class="modal"
+>
+
+    <div class="modalBox">
+
+        <h2>
+            Settings
+        </h2>
+
+        <p>
+            Choose how your name and cursor appear
+            to other people currently using the page.
+        </p>
+
+
+        <label>
+            Your name
+        </label>
+
+        <input
+            id="displayNameInput"
+            type="text"
+            maxlength="20"
+            placeholder="Anonymous"
+        >
+
+
+        <label
+            style="display:block;margin-top:13px;"
+        >
+            Cursor color
+        </label>
+
+        <input
+            id="cursorColorInput"
+            type="color"
+            value="#9d4edd"
+            style="height:42px;padding:3px;"
+        >
+
+
+        <div class="modalButtons">
+
+            <button
+                class="modalButton"
+                onclick="closeSettings()"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="modalButton primary"
+                onclick="saveSettings()"
+            >
+                Save
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     DELETE POPUP
+     ========================================= -->
+
+<div
+    id="deleteModal"
+    class="modal"
+>
+
+    <div class="modalBox">
+
+        <h2>
+            Delete PD?
+        </h2>
+
+        <p id="deleteMessage">
+            Are you sure?
+        </p>
+
+        <div class="modalButtons">
+
+            <button
+                class="modalButton"
+                onclick="closeDeletePopup()"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="modalButton danger"
+                onclick="confirmDelete()"
+            >
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div id="toast"></div>
+
+
+<!-- =========================================
+     FIREBASE
+     ========================================= -->
+
+<script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+    getAuth,
+    signInAnonymously,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    updateDoc,
+    deleteDoc,
+    getDocs,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+/* =========================================
+   FIREBASE CONFIG
+   ========================================= */
+
+const firebaseConfig = {
+
+    apiKey:
+        "AIzaSyCZNmcyM4h6UiNbqgT54M0sTp8FvsGF4U",
+
+    authDomain:
+        "anarchy-searchersrblxpd.firebaseapp.com",
+
+    projectId:
+        "anarchy-searchersrblxpd",
+
+    storageBucket:
+        "anarchy-searchersrblxpd.firebasestorage.app",
+
+    messagingSenderId:
+        "279721475315",
+
+    appId:
+        "1:279721475315:web:c9477d9b874508085a8b86",
+
+    measurementId:
+        "G-WQTP7NG6WV"
+};
+
+
+/* =========================================
+   FIREBASE INIT
+   ========================================= */
+
+const app =
+    initializeApp(firebaseConfig);
+
+const auth =
+    getAuth(app);
+
+const db =
+    getFirestore(app);
+
+
+/* =========================================
+   APP STATE
+   ========================================= */
+
+let currentUser = null;
+
+let entries = [];
+
+let users = {};
+
+let currentEditingId = null;
+
+let currentImage = null;
+
+let draggedId = null;
+
+let unsubscribeCursors = null;
+
+let unsubscribeUsers = null;
+
+let deleteTargetId = null;
+
+let currentSort = "manual";
+
+let displayName =
+    localStorage.getItem(
+        "anarchyDisplayName"
+    ) || "Anonymous";
+
+let cursorColor =
+    localStorage.getItem(
+        "anarchyCursorColor"
+    ) || randomColor();
+
+
+/*
+    PD DATABASE IS INTENTIONALLY NOT REALTIME.
+
+    The entries are loaded once when the page starts.
+
+    If somebody else creates/edits/deletes something,
+    an already-open page will NOT receive that change.
+
+    Refreshing the page runs loadEntries() again.
+*/
+
+
+/* =========================================
+   AUTH
+   ========================================= */
+
+onAuthStateChanged(
+    auth,
+    async user => {
+
+        if (!user)
+            return;
+
+        currentUser = user;
+
+        setOnlineStatus(true);
+
+        await registerUser();
+
+        await loadEntries();
+
+        startRealtimeUsers();
+
+        startRealtimeCursors();
+
+    }
+);
+
+
+signInAnonymously(auth)
+    .catch(error => {
+
+        console.error(error);
+
+        setOnlineStatus(false);
+
+        showToast(
+            "Firebase login failed. Check Authentication."
+        );
+
+    });
+
+
+/* =========================================
+   USER PROFILE
+   ========================================= */
+
+/*
+    Every Firebase anonymous user gets a document:
+
+        users/{uid}
+
+    Entries store only createdBy = uid.
+
+    Therefore if "shadows" changes their name,
+    every old PD made by that user automatically
+    displays the new name.
+*/
+
+async function registerUser() {
+
+    if (!currentUser)
+        return;
+
+    try {
+
+        await setDoc(
+            doc(
+                db,
+                "users",
+                currentUser.uid
+            ),
+            {
+                name:
+                    displayName,
+
+                color:
+                    cursorColor,
+
+                updatedAt:
+                    serverTimestamp()
+            },
+            {
+                merge: true
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "User registration failed:",
+            error
+        );
+
+    }
+}
+
+
+/* =========================================
+   LOAD PD DATABASE
+   ========================================= */
+
+/*
+    IMPORTANT:
+
+    This uses getDocs(), NOT onSnapshot().
+
+    That means the PD list is fetched only when
+    the page loads/refreshed.
+
+    Other users changing the database will not
+    automatically update this page.
+*/
+
+async function loadEntries() {
+
+    try {
+
+        const entriesRef =
+            collection(
+                db,
+                "entries"
+            );
+
+        const entriesQuery =
+            query(
+                entriesRef,
+                orderBy(
+                    "position",
+                    "asc"
+                )
+            );
+
+        const snapshot =
+            await getDocs(
+                entriesQuery
+            );
+
+        entries =
+            snapshot.docs.map(
+                document => ({
+                    id: document.id,
+                    ...document.data()
+                })
+            );
+
+        renderEntries();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "Couldn't load the database. Check Firestore rules."
+        );
+
+    }
+}
+
+
+/* =========================================
+   CREATE
+   ========================================= */
+
+window.createEntry =
+    async function() {
+
+        if (!currentUser) {
+
+            showToast(
+                "Still connecting to Firebase..."
+            );
+
+            return;
+        }
+
+
+        const id =
+            crypto.randomUUID();
+
+
+        const entry = {
+
+            title:
+                "New PD",
+
+            name:
+                "",
+
+            description:
+                "",
+
+            age:
+                "",
+
+            rating:
+                0,
+
+            image:
+                null,
+
+            /*
+                This is the important part.
+                It permanently identifies who
+                created the entry.
+            */
+            createdBy:
+                currentUser.uid,
+
+            /*
+                Timestamp used for manual ordering.
+            */
+            position:
+                Date.now(),
+
+            createdAt:
+                serverTimestamp(),
+
+            updatedAt:
+                serverTimestamp()
+
+        };
+
+
+        try {
+
+            await setDoc(
+                doc(
+                    db,
+                    "entries",
+                    id
+                ),
+                entry
+            );
+
+
+            /*
+                Add it locally so the person who
+                created it sees it immediately.
+
+                Other users won't see it until
+                they refresh.
+            */
+
+            entries.push({
+                id,
+                ...entry
+            });
+
+            renderEntries();
+
+            openEditor(id);
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                "Couldn't create entry. Check Firestore rules."
+            );
+
+        }
+    };
+
+
+/* =========================================
+   EDITOR
+   ========================================= */
+
+window.openEditor =
+    function(id) {
+
+        const entry =
+            entries.find(
+                e => e.id === id
+            );
+
+        if (!entry)
+            return;
+
+
+        currentEditingId =
+            id;
+
+
+        currentImage =
+            entry.image || null;
+
+
+        document.getElementById(
+            "titleInput"
+        ).value =
+            entry.title || "";
+
+
+        document.getElementById(
+            "nameInput"
+        ).value =
+            entry.name || "";
+
+
+        document.getElementById(
+            "descriptionInput"
+        ).value =
+            entry.description || "";
+
+
+        document.getElementById(
+            "ageInput"
+        ).value =
+            entry.age || "";
+
+
+        document.getElementById(
+            "ratingInput"
+        ).value =
+            entry.rating || 0;
+
+
+        updateRating();
+
+        updateImagePreview();
+
+
+        document
+            .getElementById("editor")
+            .classList.add("active");
+
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    };
+
+
+window.closeEditor =
+    function() {
+
+        document
+            .getElementById("editor")
+            .classList.remove("active");
+
+        currentEditingId =
+            null;
+
+    };
+
+
+/* =========================================
+   SAVE EDIT
+   ========================================= */
+
+window.saveEntry =
+    async function() {
+
+        if (!currentEditingId)
+            return;
+
+
+        const title =
+            document
+                .getElementById(
+                    "titleInput"
+                )
+                .value
+                .trim() ||
+            "New PD";
+
+
+        const name =
+            document
+                .getElementById(
+                    "nameInput"
+                )
+                .value
+                .trim();
+
+
+        const description =
+            document
+                .getElementById(
+                    "descriptionInput"
+                )
+                .value
+                .trim();
+
+
+        const age =
+            document
+                .getElementById(
+                    "ageInput"
+                )
+                .value
+                .trim();
+
+
+        const rating =
+            Number(
+                document
+                    .getElementById(
+                        "ratingInput"
+                    )
+                    .value
+            );
+
+
+        try {
+
+            await updateDoc(
+                doc(
+                    db,
+                    "entries",
+                    currentEditingId
+                ),
+                {
+
+                    title,
+
+                    name,
+
+                    description,
+
+                    age,
+
+                    rating,
+
+                    image:
+                        currentImage || null,
+
+                    updatedAt:
+                        serverTimestamp()
+
+                }
+            );
+
+
+            /*
+                Update our local copy.
+
+                Other people won't see this until
+                they refresh.
+            */
+
+            const localEntry =
+                entries.find(
+                    e =>
+                        e.id ===
+                        currentEditingId
+                );
+
+
+            if (localEntry) {
+
+                localEntry.title =
+                    title;
+
+                localEntry.name =
+                    name;
+
+                localEntry.description =
+                    description;
+
+                localEntry.age =
+                    age;
+
+                localEntry.rating =
+                    rating;
+
+                localEntry.image =
+                    currentImage || null;
+
+            }
+
+
+            closeEditor();
+
+            renderEntries();
+
+            showToast(
+                "Saved. Others will see it after refreshing."
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                "Couldn't save. Check Firestore rules."
+            );
+
+        }
+    };
+
+
+/* =========================================
+   DELETE
+   ========================================= */
+
+window.deleteEntry =
+    function(id) {
+
+        const entry =
+            entries.find(
+                e => e.id === id
+            );
+
+        if (!entry)
+            return;
+
+
+        deleteTargetId =
+            id;
+
+
+        document.getElementById(
+            "deleteMessage"
+        ).textContent =
+            `Delete "${entry.title}"? This will be removed from the shared database. Other users will see the deletion after refreshing.`;
+
+
+        document
+            .getElementById("deleteModal")
+            .classList.add("active");
+
+    };
+
+
+window.closeDeletePopup =
+    function() {
+
+        deleteTargetId =
+            null;
+
+        document
+            .getElementById("deleteModal")
+            .classList.remove("active");
+
+    };
+
+
+window.confirmDelete =
+    async function() {
+
+        if (!deleteTargetId)
+            return;
+
+
+        const deletingId =
+            deleteTargetId;
+
+
+        try {
+
+            await deleteDoc(
+                doc(
+                    db,
+                    "entries",
+                    deletingId
+                )
+            );
+
+
+            /*
+                Remove locally for the person
+                who performed the deletion.
+            */
+
+            entries =
+                entries.filter(
+                    entry =>
+                        entry.id !==
+                        deletingId
+                );
+
+
+            if (
+                currentEditingId ===
+                deletingId
+            ) {
+
+                closeEditor();
+
+            }
+
+
+            renderEntries();
+
+            showToast(
+                "Deleted. Others will see it after refreshing."
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                "Couldn't delete entry."
+            );
+
+        }
+
+
+        closeDeletePopup();
+
+    };
+
+
+/* =========================================
+   RATINGS
+   ========================================= */
+
+function getRatingColor(
+    rating
+) {
+
+    rating =
+        Number(rating);
+
+
+    if (rating <= 1)
+        return "#777777";
+
+
+    if (rating <= 3)
+        return "#42c96b";
+
+
+    if (rating <= 5)
+        return "#e8d34f";
+
+
+    if (rating <= 6)
+        return "#d99b22";
+
+
+    if (rating <= 8)
+        return "#f05a28";
+
+
+    if (rating === 9)
+        return "#e53935";
+
+
+    return "#ffffff";
+}
+
+
+function getRatingName(
+    rating
+) {
+
+    rating =
+        Number(rating);
+
+
+    if (rating === 0)
+        return "No danger rating";
+
+
+    if (rating <= 1)
+        return "Very low";
+
+
+    if (rating <= 3)
+        return "Low";
+
+
+    if (rating <= 5)
+        return "Moderate";
+
+
+    if (rating <= 6)
+        return "Elevated";
+
+
+    if (rating <= 8)
+        return "High";
+
+
+    if (rating === 9)
+        return "Critical";
+
+
+    return "Extreme";
+
+}
+
+
+window.updateRating =
+    function() {
+
+        const rating =
+            Number(
+                document
+                    .getElementById(
+                        "ratingInput"
+                    )
+                    .value
+            );
+
+
+        const number =
+            document.getElementById(
+                "ratingNumber"
+            );
+
+
+        number.textContent =
+            rating;
+
+
+        number.style.color =
+            getRatingColor(
+                rating
+            );
+
+
+        document.getElementById(
+            "ratingDescription"
+        ).textContent =
+            getRatingName(
+                rating
+            );
+
+    };
+
+
+/* =========================================
+   IMAGE
+   ========================================= */
+
+window.handleImage =
+    function(event) {
+
+        const file =
+            event.target.files[0];
+
+
+        if (!file)
+            return;
+
+
+        if (
+            file.size >
+            700000
+        ) {
+
+            showToast(
+                "Image is too large. Keep it under 700KB."
+            );
+
+
+            event.target.value =
+                "";
+
+
+            return;
+
+        }
+
+
+        const reader =
+            new FileReader();
+
+
+        reader.onload =
+            e => {
+
+                currentImage =
+                    e.target.result;
+
+                updateImagePreview();
+
+            };
+
+
+        reader.readAsDataURL(
+            file
+        );
+
+    };
+
+
+function updateImagePreview() {
+
+    const preview =
+        document.getElementById(
+            "imagePreview"
+        );
+
+
+    if (currentImage) {
+
+        preview.innerHTML =
+            "";
+
+
+        const image =
+            document.createElement(
+                "img"
+            );
+
+
+        image.src =
+            currentImage;
+
+
+        image.alt =
+            "PD icon";
+
+
+        preview.appendChild(
+            image
+        );
+
+    } else {
+
+        preview.textContent =
+            "No image";
+
+    }
+
+}
+
+
+/* =========================================
+   GET USERNAME
+   ========================================= */
+
+function getEntryAuthor(
+    entry
+) {
+
+    /*
+        If the user profile exists,
+        use its current name.
+
+        This is what makes renaming yourself
+        update the name shown on old entries.
+    */
+
+    if (
+        entry.createdBy &&
+        users[entry.createdBy]
+    ) {
+
+        return (
+            users[entry.createdBy].name ||
+            "Anonymous"
+        );
+
+    }
+
+
+    /*
+        Fallback for old entries.
+    */
+
+    return "Anonymous";
+
+}
+
+
+/* =========================================
+   RENDER
+   ========================================= */
+
+function renderEntries() {
+
+    const container =
+        document.getElementById(
+            "entries"
+        );
+
+
+    const counter =
+        document.getElementById(
+            "counter"
+        );
+
+
+    counter.textContent =
+        `${entries.length} ${
+            entries.length === 1
+                ? "entry"
+                : "entries"
+        }`;
+
+
+    container.innerHTML =
+        "";
+
+
+    let list =
+        [...entries];
+
+
+    if (
+        currentSort ===
+        "danger-high"
+    ) {
+
+        list.sort(
+            (a, b) =>
+                Number(
+                    b.rating || 0
+                ) -
+                Number(
+                    a.rating || 0
+                )
+        );
+
+    }
+
+
+    if (
+        currentSort ===
+        "danger-low"
+    ) {
+
+        list.sort(
+            (a, b) =>
+                Number(
+                    a.rating || 0
+                ) -
+                Number(
+                    b.rating || 0
+                )
+        );
+
+    }
+
+
+    if (
+        currentSort ===
+        "name"
+    ) {
+
+        list.sort(
+            (a, b) =>
+                (
+                    a.name || ""
+                )
+                .localeCompare(
+                    b.name || ""
+                )
+        );
+
+    }
+
+
+    if (!list.length) {
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                <div>
+                    ＋
+                </div>
+
+                <strong>
+                    No PD entries yet
+                </strong>
+
+                <br>
+
+                Click the + button to create one.
+
+            </div>
+
+        `;
+
+        return;
+    }
+
+
+    list.forEach(
+        entry => {
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+
+            row.className =
+                "entry";
+
+
+            row.draggable =
+                true;
+
+
+            row.dataset.id =
+                entry.id;
+
+
+            row.addEventListener(
+                "dragstart",
+                () => {
+
+                    draggedId =
+                        entry.id;
+
+                    row.classList.add(
+                        "dragging"
+                    );
+
+                }
+            );
+
+
+            row.addEventListener(
+                "dragend",
+                () => {
+
+                    row.classList.remove(
+                        "dragging"
+                    );
+
+                }
+            );
+
+
+            row.addEventListener(
+                "dragover",
+                e =>
+                    e.preventDefault()
+            );
+
+
+            row.addEventListener(
+                "drop",
+                e => {
+
+                    e.preventDefault();
+
+                    moveEntry(
+                        draggedId,
+                        entry.id
+                    );
+
+                }
+            );
+
+
+            const rating =
+                Number(
+                    entry.rating || 0
+                );
+
+
+            const color =
+                getRatingColor(
+                    rating
+                );
+
+
+            const icon =
+                entry.image
+                    ? `
+                        <img
+                            src="${escapeHTML(entry.image)}"
+                            alt=""
+                        >
+                      `
+                    : "⚠";
+
+
+            const author =
+                escapeHTML(
+                    getEntryAuthor(
+                        entry
+                    )
+                );
+
+
+            row.innerHTML = `
+
+                <div class="dragHandle">
+                    ⋮⋮
+                </div>
+
+
+                <div class="icon">
+                    ${icon}
+                </div>
+
+
+                <div
+                    class="entryInfo"
+                    onclick="openEditor('${entry.id}')"
+                >
+
+                    <div class="entryAuthor">
+                        ${author}
+                    </div>
+
+
+                    <div class="entryTitle">
+                        ${escapeHTML(
+                            entry.title ||
+                            "New PD"
+                        )}
+                    </div>
+
+
+                    <div class="entryName">
+                        ${
+                            entry.name
+                                ? escapeHTML(
+                                    entry.name
+                                  )
+                                : "No username added"
+                        }
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="dangerBadge"
+                    style="
+                        background:${color};
+                        color:${
+                            rating === 10
+                                ? "#ffffff"
+                                : "#111"
+                        };
+
+                        ${
+                            rating === 10
+                                ? "box-shadow:0 0 16px #ffffff55;text-shadow:0 0 7px #fff;"
+                                : ""
+                        }
+                    "
+                >
+                    ${rating}
+                </div>
+
+
+                <button
+                    class="deleteButton"
+                    onclick="deleteEntry('${entry.id}')"
+                    title="Delete"
+                >
+                    🗑
+                </button>
+
+            `;
+
+
+            container.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================
+   DRAG REORDER
+   ========================================= */
+
+async function moveEntry(
+    fromId,
+    toId
+) {
+
+    if (
+        !fromId ||
+        fromId === toId
+    )
+        return;
+
+
+    const fromIndex =
+        entries.findIndex(
+            e =>
+                e.id ===
+                fromId
+        );
+
+
+    const toIndex =
+        entries.findIndex(
+            e =>
+                e.id ===
+                toId
+        );
+
+
+    if (
+        fromIndex === -1 ||
+        toIndex === -1
+    )
+        return;
+
+
+    const reordered =
+        [...entries];
+
+
+    const [
+        item
+    ] =
+        reordered.splice(
+            fromIndex,
+            1
+        );
+
+
+    reordered.splice(
+        toIndex,
+        0,
+        item
+    );
+
+
+    try {
+
+        /*
+            Save new positions.
+
+            Again, other users will not receive
+            this change until they refresh.
+        */
+
+        const promises =
+            reordered.map(
+                (entry, index) => {
+
+                    entry.position =
+                        index + 1;
+
+                    return updateDoc(
+                        doc(
+                            db,
+                            "entries",
+                            entry.id
+                        ),
+                        {
+                            position:
+                                index + 1,
+
+                            updatedAt:
+                                serverTimestamp()
+                        }
+                    );
+
+                }
+            );
+
+
+        await Promise.all(
+            promises
+        );
+
+
+        entries =
+            reordered;
+
+
+        renderEntries();
+
+
+        showToast(
+            "Order saved. Others will see it after refreshing."
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "Couldn't reorder entries."
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   SORT
+   ========================================= */
+
+window.sortByDanger =
+    function() {
+
+        currentSort =
+            "danger-high";
+
+
+        document.querySelector(
+            "select"
+        ).value =
+            "danger-high";
+
+
+        renderEntries();
+
+    };
+
+
+window.changeSort =
+    function(type) {
+
+        currentSort =
+            type;
+
+        renderEntries();
+
+    };
+
+
+/* =========================================
+   SETTINGS
+   ========================================= */
+
+window.openSettings =
+    function() {
+
+        document.getElementById(
+            "displayNameInput"
+        ).value =
+            displayName;
+
+
+        document.getElementById(
+            "cursorColorInput"
+        ).value =
+            cursorColor;
+
+
+        document
+            .getElementById(
+                "settingsModal"
+            )
+            .classList.add(
+                "active"
+            );
+
+    };
+
+
+window.closeSettings =
+    function() {
+
+        document
+            .getElementById(
+                "settingsModal"
+            )
+            .classList.remove(
+                "active"
+            );
+
+    };
+
+
+window.saveSettings =
+    async function() {
+
+        displayName =
+            document
+                .getElementById(
+                    "displayNameInput"
+                )
+                .value
+                .trim()
+                .substring(
+                    0,
+                    20
+                )
+                ||
+                "Anonymous";
+
+
+        cursorColor =
+            document
+                .getElementById(
+                    "cursorColorInput"
+                )
+                .value;
+
+
+        localStorage.setItem(
+            "anarchyDisplayName",
+            displayName
+        );
+
+
+        localStorage.setItem(
+            "anarchyCursorColor",
+            cursorColor
+        );
+
+
+        /*
+            Update the shared user profile.
+
+            Existing PDs use the UID, not a copied
+            username, so their author names change
+            automatically.
+        */
+
+        await registerUser();
+
+
+        closeSettings();
+
+
+        updateOwnCursor();
+
+
+        showToast(
+            "Settings saved!"
+        );
+
+    };
+
+
+/* =========================================
+   REALTIME USERS
+   ========================================= */
+
+/*
+    Unlike PD entries, user profiles ARE realtime.
+
+    This is intentional.
+
+    It lets a username change appear on existing
+    PDs without requiring the entire PD database
+    to become realtime.
+*/
+
+function startRealtimeUsers() {
+
+    if (!currentUser)
+        return;
+
+
+    if (unsubscribeUsers) {
+
+        unsubscribeUsers();
+
+        unsubscribeUsers =
+            null;
+
+    }
+
+
+    const usersRef =
+        collection(
+            db,
+            "users"
+        );
+
+
+    unsubscribeUsers =
+        onSnapshot(
+            usersRef,
+            snapshot => {
+
+                users = {};
+
+
+                snapshot.forEach(
+                    document => {
+
+                        users[
+                            document.id
+                        ] =
+                            document.data();
+
+                    }
+                );
+
+
+                /*
+                    Only re-render because names
+                    changed. The PD database itself
+                    was not subscribed to.
+                */
+
+                renderEntries();
+
+            },
+
+            error => {
+
+                console.error(
+                    "User listener:",
+                    error
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================
+   REALTIME CURSORS / PRESENCE
+   ========================================= */
+
+let lastCursorUpdate = 0;
+
+
+/*
+    Send cursor roughly 8 times per second.
+*/
+
+document.addEventListener(
+    "mousemove",
+    event => {
+
+        const now =
+            Date.now();
+
+
+        if (
+            now -
+            lastCursorUpdate <
+            120
+        )
+            return;
+
+
+        lastCursorUpdate =
+            now;
+
+
+        updateOwnCursor(
+            event.clientX,
+            event.clientY
+        );
+
+    }
+);
+
+
+/*
+    Heartbeat keeps you considered online.
+
+    If someone closes their browser,
+    their heartbeat stops.
+
+    Other users remove their cursor
+    after the timeout expires.
+*/
+
+const PRESENCE_TIMEOUT =
+    7000;
+
+
+const HEARTBEAT_INTERVAL =
+    2000;
+
+
+async function updateOwnCursor(
+    x = 0,
+    y = 0
+) {
+
+    if (!currentUser)
+        return;
+
+
+    try {
+
+        await setDoc(
+            doc(
+                db,
+                "cursors",
+                currentUser.uid
+            ),
+            {
+
+                x,
+
+                y,
+
+                name:
+                    displayName,
+
+                color:
+                    cursorColor,
+
+                updatedAt:
+                    serverTimestamp()
+
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Cursor update failed:",
+            error
+        );
+
+    }
+
+}
+
+
+/*
+    Keep broadcasting even when the mouse
+    isn't moving.
+*/
+
+setInterval(
+    () => {
+
+        updateOwnCursor();
+
+        removeExpiredCursors();
+
+    },
+    HEARTBEAT_INTERVAL
+);
+
+
+/* =========================================
+   CURSOR LISTENER
+   ========================================= */
+
+function startRealtimeCursors() {
+
+    if (!currentUser)
+        return;
+
+
+    if (unsubscribeCursors) {
+
+        unsubscribeCursors();
+
+        unsubscribeCursors =
+            null;
+
+    }
+
+
+    const cursorsRef =
+        collection(
+            db,
+            "cursors"
+        );
+
+
+    unsubscribeCursors =
+        onSnapshot(
+            cursorsRef,
+            snapshot => {
+
+                snapshot.docChanges()
+                    .forEach(
+                        change => {
+
+                            const id =
+                                change.doc.id;
+
+
+                            if (
+                                id ===
+                                currentUser.uid
+                            )
+                                return;
+
+
+                            if (
+                                change.type ===
+                                "removed"
+                            ) {
+
+                                removeRemoteCursor(
+                                    id
+                                );
+
+                                return;
+
+                            }
+
+
+                            showRemoteCursor(
+                                id,
+                                change.doc.data()
+                            );
+
+                        }
+                    );
+
+            },
+
+            error => {
+
+                console.error(
+                    "Cursor listener:",
+                    error
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================
+   SHOW REMOTE CURSOR
+   ========================================= */
+
+function showRemoteCursor(
+    id,
+    data
+) {
+
+    let cursor =
+        document.getElementById(
+            "cursor-" + id
+        );
+
+
+    if (!cursor) {
+
+        cursor =
+            document.createElement(
+                "div"
+            );
+
+
+        cursor.id =
+            "cursor-" + id;
+
+
+        cursor.className =
+            "remoteCursor";
+
+
+        document.body.appendChild(
+            cursor
+        );
+
+    }
+
+
+    const color =
+        data.color ||
+        "#9d4edd";
+
+
+    cursor.style.left =
+        (
+            Number(data.x) ||
+            0
+        ) + "px";
+
+
+    cursor.style.top =
+        (
+            Number(data.y) ||
+            0
+        ) + "px";
+
+
+    cursor.style.setProperty(
+        "--cursor-color",
+        color
+    );
+
+
+    cursor.dataset.lastSeen =
+        Date.now();
+
+
+    cursor.innerHTML = `
+
+        <div class="cursorArrow">
+        </div>
+
+        <div class="cursorName">
+            ${escapeHTML(
+                data.name ||
+                "Anonymous"
+            )}
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================
+   REMOVE EXPIRED CURSORS
+   ========================================= */
+
+function removeExpiredCursors() {
+
+    const now =
+        Date.now();
+
+
+    document
+        .querySelectorAll(
+            ".remoteCursor"
+        )
+        .forEach(
+            cursor => {
+
+                const lastSeen =
+                    Number(
+                        cursor.dataset.lastSeen ||
+                        0
+                    );
+
+
+                if (
+                    now -
+                    lastSeen >
+                    PRESENCE_TIMEOUT
+                ) {
+
+                    cursor.remove();
+
+                }
+
+            }
+        );
+
+}
+
+
+/* =========================================
+   REMOVE CURSOR
+   ========================================= */
+
+function removeRemoteCursor(
+    id
+) {
+
+    const cursor =
+        document.getElementById(
+            "cursor-" + id
+        );
+
+
+    if (cursor) {
+
+        cursor.remove();
+
+    }
+
+}
+
+
+/*
+    Try to remove our presence when leaving.
+
+    Firestore requests aren't guaranteed to finish
+    during page unload, which is why the heartbeat
+    timeout is still necessary.
+*/
+
+window.addEventListener(
+    "pagehide",
+    () => {
+
+        if (!currentUser)
+            return;
+
+
+        deleteDoc(
+            doc(
+                db,
+                "cursors",
+                currentUser.uid
+            )
+        ).catch(
+            () => {}
+        );
+
+    }
+);
+
+
+/* =========================================
+   STATUS
+   ========================================= */
+
+function setOnlineStatus(
+    online
+) {
+
+    const dot =
+        document.getElementById(
+            "statusDot"
+        );
+
+
+    const text =
+        document.getElementById(
+            "statusText"
+        );
+
+
+    if (online) {
+
+        dot.classList.add(
+            "online"
+        );
+
+
+        text.textContent =
+            "Connected";
+
+    } else {
+
+        dot.classList.remove(
+            "online"
+        );
+
+
+        text.textContent =
+            "Offline";
+
+    }
+
+}
+
+
+/* =========================================
+   TOAST
+   ========================================= */
+
+let toastTimer;
+
+
+function showToast(
+    message
+) {
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+
+    toast.textContent =
+        message;
+
+
+    toast.classList.add(
+        "show"
+    );
+
+
+    clearTimeout(
+        toastTimer
+    );
+
+
+    toastTimer =
+        setTimeout(
+            () => {
+
+                toast.classList.remove(
+                    "show"
+                );
+
+            },
+            2500
+        );
+
+}
+
+
+/* =========================================
+   HELPERS
+   ========================================= */
+
+function randomColor() {
+
+    const colors = [
+
+        "#9d4edd",
+
+        "#ff4fd8",
+
+        "#4dabff",
+
+        "#50e890",
+
+        "#ff8c42",
+
+        "#ffe14a",
+
+        "#ff5c7a"
+
+    ];
+
+
+    return colors[
+        Math.floor(
+            Math.random() *
+            colors.length
+        )
+    ];
+
+}
+
+
+function escapeHTML(
+    text
+) {
+
+    return String(text)
+
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+
+/* =========================================
+   STARTUP
+   ========================================= */
+
+setTimeout(
+    () => {
+
+        document
+            .getElementById(
+                "loadingScreen"
+            )
+            .classList.add(
+                "hidden"
+            );
+
+    },
+    1900
+);
+
+</script>
+
+</body>
+</html>
